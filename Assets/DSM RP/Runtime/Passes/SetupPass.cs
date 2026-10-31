@@ -58,7 +58,7 @@ namespace DSM {
             cmd.Clear();
         }
 
-        public static CameraRendererTextures Record(
+        public static ForwardCameraRendererTextures Record(
             RenderGraph renderGraph,
             Camera camera,
             bool copyColor,
@@ -107,7 +107,7 @@ namespace DSM {
             builder.SetRenderFunc<SetupPass>(
                 static (pass, context) => pass.Render(context));
 
-            return new CameraRendererTextures(
+            return new ForwardCameraRendererTextures(
                 colorTex, depthTex, normalTex, colorCopy, depthCopy);
         }
     }

@@ -5,23 +5,23 @@ using UnityEngine.Rendering.RenderGraphModule;
 
 namespace DSM
 {
-    public partial class CameraRenderer
+    public partial class ForwardCameraRenderer
     {
-        public CameraRenderer(Shader debugShader)
+        public ForwardCameraRenderer(Shader debugShader)
         {
-            CameraDebugger.Initialize(debugShader);
+            ForwardCameraDebugger.Initialize(debugShader);
         }
 
         public void Dispose()
         {
-            CameraDebugger.Cleanup();
+            ForwardCameraDebugger.Cleanup();
         }
 
         public void Render(
             RenderGraph renderGraph,
             ScriptableRenderContext context,
             Camera camera,
-            DSMRenderPipelineSettings settings)
+            DSMForwardRenderPipelineSettings settings)
         {
             if (context == null || camera == null)
             {

@@ -19,7 +19,7 @@ namespace DSM {
 
         public static void Record(
             RenderGraph renderGraph,
-            in CameraRendererTextures textures)
+            in ForwardCameraRendererTextures textures)
         {
             using RenderGraphBuilder builder = renderGraph.AddRenderPass(
                 sm_Sampler.name, out FinalPass pass, sm_Sampler);

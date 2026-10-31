@@ -20,7 +20,7 @@ namespace DSM{
         public static void Record(
             RenderGraph renderGraph,
             Camera camera,
-            in CameraRendererTextures textures)
+            in ForwardCameraRendererTextures textures)
         {
             if (camera.clearFlags == CameraClearFlags.Skybox)
             {

@@ -107,9 +107,9 @@ namespace DSM
             SSRMaterial.SetFloat(m_HitThresholdId, m_Setting.m_HitThreshold);
             SSRMaterial.SetFloat(m_BlendFactorId, m_Setting.m_BlendFactor);
 
-            SSRMaterial.SetTexture(CameraRendererTextures.m_CameraColorTextureId, m_SrcTexture);
-            SSRMaterial.SetTexture(CameraRendererTextures.m_CameraDepthTextureId, m_DepthTexture);
-            SSRMaterial.SetTexture(CameraRendererTextures.m_NormalTextureId, m_NormalTexture);
+            SSRMaterial.SetTexture(ForwardCameraRendererTextures.m_CameraColorTextureId, m_SrcTexture);
+            SSRMaterial.SetTexture(ForwardCameraRendererTextures.m_CameraDepthTextureId, m_DepthTexture);
+            SSRMaterial.SetTexture(ForwardCameraRendererTextures.m_NormalTextureId, m_NormalTexture);
             SSRMaterial.SetTexture(m_MaskTextureId, m_MaskTexture);
             
             cmd.SetRenderTarget(m_DstTexture, RenderBufferLoadAction.DontCare, RenderBufferStoreAction.Store);
@@ -124,7 +124,7 @@ namespace DSM
             RenderGraph renderGraph,
             CullingResults cullingResults,
             Camera camera,
-            in CameraRendererTextures cameraTextures,
+            in ForwardCameraRendererTextures cameraTextures,
             TextureHandle target,
             SSRPassSetting setting)
         {

@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DSM {
     [System.Serializable]
-    public class DSMRenderPipelineSettings
+    public class DSMForwardRenderPipelineSettings
     {
         // 可选优化方式
         public bool 

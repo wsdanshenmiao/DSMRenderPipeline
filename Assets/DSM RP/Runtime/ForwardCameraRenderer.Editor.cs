@@ -5,7 +5,7 @@ using UnityEngine.Profiling;
 
 namespace DSM
 {
-    partial class CameraRenderer
+    partial class ForwardCameraRenderer
     {
         static ShaderTagId[] m_LegacyShaderTagIds = {
             new ShaderTagId("Always"),

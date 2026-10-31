@@ -14,7 +14,7 @@ namespace DSM
              RenderGraph renderGraph,
              CullingResults cullingResults,
              Camera camera,
-             in CameraRendererTextures cameraTextures,
+             in ForwardCameraRendererTextures cameraTextures,
              TextureHandle target)
         {
             GaussianBlurPass.Record(

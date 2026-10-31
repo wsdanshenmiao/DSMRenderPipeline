@@ -31,7 +31,7 @@ namespace DSM
             Camera camera,
             uint renderingLayerMask,
             bool opaque,
-            in CameraRendererTextures cameraTextures,
+            in ForwardCameraRendererTextures cameraTextures,
             in LightResources lightResources)
         {
             var sampler = opaque ? sm_OpaqueSampler : sm_TransparentSampler;

@@ -5,7 +5,7 @@ namespace DSM {
     /// <summary>
     /// 用于管理相机相关的资源
     /// </summary>
-    public readonly ref struct CameraRendererTextures
+    public readonly ref struct ForwardCameraRendererTextures
     {
         public static readonly int
             m_CameraColorTextureId = Shader.PropertyToID("_CameraColorTexture"),
@@ -16,7 +16,7 @@ namespace DSM {
             m_ColorTexture, m_DepthTexture, m_NormalTexture,
             m_ColorCopy, m_DepthCopy;
 
-        public CameraRendererTextures(
+        public ForwardCameraRendererTextures(
             TextureHandle colorTex,
             TextureHandle depthTex,
             TextureHandle normalTex,

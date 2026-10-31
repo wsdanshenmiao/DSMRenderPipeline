@@ -33,7 +33,7 @@ namespace DSM{
         public static void Record(
             RenderGraph renderGraph,
             Camera camera,
-            in CameraRendererTextures cameraTextures)
+            in ForwardCameraRendererTextures cameraTextures)
         {
 #if UNITY_EDITOR
             if (Handles.ShouldRenderGizmos())

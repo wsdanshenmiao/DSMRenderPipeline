@@ -4,23 +4,23 @@ using UnityEngine.Rendering.RenderGraphModule;
 
 namespace DSM
 {
-    public class DSMRenderPipeline : RenderPipeline
+    public class DSMForwardRenderPipeline : RenderPipeline
     {
-        private readonly CameraRenderer m_CameraRenderer;
+        private readonly ForwardCameraRenderer m_CameraRenderer;
 
-        private DSMRenderPipelineSettings m_Settings;
+        private DSMForwardRenderPipelineSettings m_Settings;
 
-        private readonly RenderGraph m_RenderGraph = new RenderGraph("DSM SRP Render Graph"); 
+        private readonly RenderGraph m_RenderGraph = new RenderGraph("DSM SRP Forward Render Graph"); 
         
         /// <summary>
         /// 需要设置优化策略
         /// </summary>
-        public DSMRenderPipeline(DSMRenderPipelineSettings settings)
+        public DSMForwardRenderPipeline(DSMForwardRenderPipelineSettings settings)
         {
             m_Settings = settings;
             GraphicsSettings.useScriptableRenderPipelineBatching = settings.m_UseSRPBatcher;
             GraphicsSettings.lightsUseLinearIntensity = true;
-            m_CameraRenderer = new CameraRenderer(settings.m_DebugShader);
+            m_CameraRenderer = new ForwardCameraRenderer(settings.m_DebugShader);
         }
 
         protected override void Render(ScriptableRenderContext context, Camera[] cameras)

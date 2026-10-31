@@ -11,17 +11,17 @@ public class DebugPass
 	[Conditional("DEVELOPMENT_BUILD"), Conditional("UNITY_EDITOR")]
 	public static void Record(
 		RenderGraph renderGraph,
-		DSMRenderPipelineSettings settings,
+		DSMForwardRenderPipelineSettings settings,
 		Camera camera,
 		in LightResources lightData)
 	{
-		if (CameraDebugger.IsActive &&
+		if (ForwardCameraDebugger.IsActive &&
 			camera.cameraType <= CameraType.SceneView)
 		{
 			using RenderGraphBuilder builder = renderGraph.AddRenderPass(
 				sampler.name, out DebugPass pass, sampler);
 			builder.ReadBuffer(lightData.m_TileLightIndicesBuffer);
-			builder.SetRenderFunc<DebugPass>(static (pass, context) => CameraDebugger.Render(context));
+			builder.SetRenderFunc<DebugPass>(static (pass, context) => ForwardCameraDebugger.Render(context));
 		}
 	}
 }

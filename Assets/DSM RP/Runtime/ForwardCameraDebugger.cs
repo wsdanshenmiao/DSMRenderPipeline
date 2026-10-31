@@ -6,7 +6,7 @@ using UnityEngine.Rendering.RenderGraphModule;
 
 namespace DSM{
 
-    public static class CameraDebugger
+    public static class ForwardCameraDebugger
     {
         const string m_PanelName = "Forward+";
         static readonly int m_DebugAlphaId = Shader.PropertyToID("_DebugAlpha");

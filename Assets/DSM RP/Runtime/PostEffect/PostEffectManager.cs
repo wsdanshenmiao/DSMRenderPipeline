@@ -23,7 +23,7 @@ namespace DSM
              RenderGraph renderGraph,
              CullingResults cullingResults,
              Camera camera,
-             in CameraRendererTextures cameraTextures,
+             in ForwardCameraRendererTextures cameraTextures,
              TextureHandle target);
     }
     
@@ -46,7 +46,7 @@ namespace DSM
             CullingResults cullingResults,
             Camera camera,
             ScriptableRenderContext renderContext,
-            in CameraRendererTextures cameraTextures)
+            in ForwardCameraRendererTextures cameraTextures)
         {
             if(!IsActive) return;
             using var groupSampler = new RenderGraphProfilingScope(renderGraph, sm_Sampler);

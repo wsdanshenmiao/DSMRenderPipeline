@@ -5,14 +5,14 @@ using UnityEngine.Rendering;
 namespace DSM
 {
     [CreateAssetMenu(menuName = "DSMRendering/DSM Render Pipeline")]
-    public class DSMRenderPipelineAssets : RenderPipelineAsset<DSMRenderPipeline>
+    public class DSMForwardRenderPipelineAssets : RenderPipelineAsset<DSMForwardRenderPipeline>
     {
         [SerializeField]
-        private DSMRenderPipelineSettings m_Settings;
+        private DSMForwardRenderPipelineSettings m_Settings;
 
         protected override RenderPipeline CreatePipeline()
         {
-            return new DSMRenderPipeline(m_Settings);
+            return new DSMForwardRenderPipeline(m_Settings);
         }
     }
 }
