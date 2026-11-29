@@ -25,6 +25,10 @@ namespace DSM
              Camera camera,
              in ForwardCameraRendererTextures cameraTextures,
              TextureHandle target);
+
+        public virtual void Dispose()
+        {
+        }
     }
     
     [Serializable] 
@@ -48,16 +52,30 @@ namespace DSM
             ScriptableRenderContext renderContext,
             in ForwardCameraRendererTextures cameraTextures)
         {
-            if(!IsActive) return;
+            if (!IsActive)
+            {
+                Dispose();
+                return;
+            }
             using var groupSampler = new RenderGraphProfilingScope(renderGraph, sm_Sampler);
 
             m_PostEffectSettings.Sort(); // 根据后处理的权重进行排序
             
             for(int i = 0; i < m_PostEffectSettings.Count; i++)
             {
-                if(m_PostEffectSettings[i] == null || !m_PostEffectSettings[i].m_Enable) continue;
+                PostEffectSetting setting = m_PostEffectSettings[i];
+                if (setting == null)
+                {
+                    continue;
+                }
 
-                m_PostEffectSettings[i].Record(
+                if (!setting.m_Enable)
+                {
+                    setting.Dispose();
+                    continue;
+                }
+
+                setting.Record(
                     renderGraph,
                     cullingResults, 
                     camera, 
@@ -65,6 +83,19 @@ namespace DSM
                     cameraTextures.m_ColorTexture);
             }
 
+        }
+
+        public void Dispose()
+        {
+            if (m_PostEffectSettings == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < m_PostEffectSettings.Count; i++)
+            {
+                m_PostEffectSettings[i]?.Dispose();
+            }
         }
     }
 }

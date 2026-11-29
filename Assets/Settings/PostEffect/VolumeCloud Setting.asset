@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f13f7d7fdc4d0ba863ec4977074c21, type: 3}
+  m_Name: VolumeCloud Setting
+  m_EditorClassIdentifier: 
+  m_Weight: -100
+  m_Enable: 1
+  m_VolumeCloudShader: {fileID: 4800000, guid: 518f62c1d28a4aa897e97cea3c35c698, type: 3}
+  m_EnableInEdit: 1
+  m_FrameBlock: 16
+  m_ShapeMarchingCount: 72
+  m_LightMarchingCount: 13
+  m_LargeStepThreshold: 6
+  m_DensityOffset: 1
+  m_SampleShapeScale: 1
+  m_SampleDetailScale: 2
+  m_DensityMultiplier: 1
+  m_CloudScatter: 0.7
+  m_WindSpeed: 21.93
+  m_DensityThreshold: 1
+  m_DarknessThreshold: 0
+  m_ExtinctionCoefficient: 0.28
+  m_DetailScale: 1
+  m_BlueNoiceScale: 1
+  m_CloudCoverage: 0.729
+  m_CloudBoxCenter: {x: 0, y: 1500, z: 0}
+  m_CloudBoxSize: {x: 8000, y: 1500, z: 8000}
+  m_SampleShapeOffset: {x: 0, y: 0, z: 0}
+  m_SampleDetailOffset: {x: 0, y: 0, z: 0}
+  m_DetailWeights: {x: 0.65, y: 0.25, z: 0.125}
+  m_ShapeWeights: {x: 0.65, y: 0.25, z: 0.125}
+  m_WindDirection: {x: 1, y: 0, z: 0}
+  m_ShapeNoiceTex: {fileID: 11700000, guid: 70c2adccd53fd45468d11570134863c2, type: 2}
+  m_DetailNoiceTex: {fileID: 11700000, guid: 206e9646e82f94c249cda79e716d3f1d, type: 2}
+  m_WeatherNoiceTex: {fileID: 2800000, guid: 7ae33508721775045bb1cdaef9888e77, type: 3}
+  m_BlueNoiceTex: {fileID: 2800000, guid: 5bb92e256168a454aa369217d922e1b3, type: 3}

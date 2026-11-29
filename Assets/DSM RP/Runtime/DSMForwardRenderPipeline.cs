@@ -36,6 +36,7 @@ namespace DSM
             base.Dispose(disposing);
             m_RenderGraph.Cleanup();
             m_CameraRenderer.Dispose();
+            m_Settings?.m_PostEffectManager?.Dispose();
         }
     }
 }
