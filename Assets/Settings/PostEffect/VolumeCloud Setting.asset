@@ -16,30 +16,54 @@ MonoBehaviour:
   m_Enable: 1
   m_VolumeCloudShader: {fileID: 4800000, guid: 518f62c1d28a4aa897e97cea3c35c698, type: 3}
   m_EnableInEdit: 1
-  m_FrameBlock: 16
-  m_ShapeMarchingCount: 72
-  m_LightMarchingCount: 13
+  m_FrameBlock: 4
+  m_AdaptiveFrameBlock: 1
+  m_TemporalBlend: 0.2
+  m_CloudShellFollowCameraXZ: 1
+  m_CloudShellCenter: {x: 0, y: 0, z: 0}
+  m_ShapeMarchingCount: 75
+  m_LightMarchingCount: 11
   m_LargeStepThreshold: 6
-  m_DensityOffset: 1
+  m_NearStepSize: 30
+  m_FarStepSize: 160
+  m_StepDistanceScale: 12000
+  m_MaxViewMarchDistance: 20000
+  m_ViewTransmittanceCutoff: 0.01
+  m_DepthCullBias: 50
   m_SampleShapeScale: 1
   m_SampleDetailScale: 2
   m_DensityMultiplier: 1
   m_CloudScatter: 0.7
   m_WindSpeed: 21.93
-  m_DensityThreshold: 1
-  m_DarknessThreshold: 0
   m_ExtinctionCoefficient: 0.28
-  m_DetailScale: 1
   m_BlueNoiceScale: 1
   m_CloudCoverage: 0.729
-  m_CloudBoxCenter: {x: 0, y: 1500, z: 0}
-  m_CloudBoxSize: {x: 8000, y: 1500, z: 8000}
+  m_CloudShellInnerRadius: 0
+  m_CloudShellOuterRadius: 20000
+  m_CloudShellMinHeight: 750
+  m_CloudShellMaxHeight: 2250
+  m_CloudWeatherTileSize: 10000
+  m_CurlNoiseTex: {fileID: 2800000, guid: bc40b7356af444c4964f3700849a1455, type: 3}
+  m_CurlNoiseScale: 1
+  m_CurlNoiseStrength: 0.35
+  m_CurlNoiseSpeed: {x: 0.01, y: 0.015}
+  m_AmbientTopColor: {r: 0.48, g: 0.62, b: 0.82, a: 1}
+  m_AmbientBottomColor: {r: 0.16, g: 0.2, b: 0.27, a: 1}
+  m_MultipleScatteringStrength: 0.7
+  m_MultipleScatteringExtinction: 0.25
+  m_LightTransmittanceCutoff: 0.05
   m_SampleShapeOffset: {x: 0, y: 0, z: 0}
   m_SampleDetailOffset: {x: 0, y: 0, z: 0}
-  m_DetailWeights: {x: 0.65, y: 0.25, z: 0.125}
-  m_ShapeWeights: {x: 0.65, y: 0.25, z: 0.125}
+  m_DetailWeights: {x: 0.625, y: 0.25, z: 0.125}
+  m_ShapeWeights: {x: 0.625, y: 0.25, z: 0.125}
   m_WindDirection: {x: 1, y: 0, z: 0}
-  m_ShapeNoiceTex: {fileID: 11700000, guid: 70c2adccd53fd45468d11570134863c2, type: 2}
-  m_DetailNoiceTex: {fileID: 11700000, guid: 206e9646e82f94c249cda79e716d3f1d, type: 2}
+  m_WindHeightShear: 500
+  m_CloudProfileLut: {fileID: 2800000, guid: e7e7efee8f88488986fce114f6937971, type: 3}
+  m_ShapeNoiceTex: {fileID: 11700000, guid: 91adca00c7964872bda35e591e8a42cd, type: 2}
+  m_DetailNoiceTex: {fileID: 11700000, guid: ef4733a36db049b38d15ac07a03565b4, type: 2}
   m_WeatherNoiceTex: {fileID: 2800000, guid: 7ae33508721775045bb1cdaef9888e77, type: 3}
   m_BlueNoiceTex: {fileID: 2800000, guid: 5bb92e256168a454aa369217d922e1b3, type: 3}
+  m_FourByFourAngleThreshold: 0.15
+  m_FourByFourTranslationThreshold: 0.02
+  m_TwoByTwoAngleThreshold: 1.5
+  m_TwoByTwoTranslationThreshold: 0.5

@@ -61,3 +61,5 @@ crashlytics-build.properties
 Thumbs.db
 Desktop.ini
 *.idea
+*tmp
+/tmp/

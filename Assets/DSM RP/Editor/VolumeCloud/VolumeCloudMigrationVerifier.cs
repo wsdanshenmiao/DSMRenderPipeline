@@ -55,6 +55,12 @@ namespace DSM.Editor
 
             RenderTexture target = null;
             Camera validationCamera = null;
+            string previousScenePath = SceneManager.GetActiveScene().path;
+            if (string.IsNullOrEmpty(previousScenePath))
+            {
+                previousScenePath =
+                    "Assets/Scenes/VolumeCloudTest.unity";
+            }
 
             try
             {
@@ -83,8 +89,8 @@ namespace DSM.Editor
                 camera.fieldOfView = 60;
                 camera.nearClipPlane = 0.3f;
                 camera.farClipPlane = 5000;
-                camera.transform.position = new Vector3(0, 1500, -3000);
-                camera.transform.LookAt(new Vector3(0, 1500, 0));
+                camera.transform.position = new Vector3(0, 100, -3000);
+                camera.transform.LookAt(new Vector3(0, 900, 0));
 
                 target = new RenderTexture(
                     CaptureWidth,
@@ -108,6 +114,9 @@ namespace DSM.Editor
                 cloudSetting.m_Enable = false;
                 camera.Render();
                 Color[] controlPixels = ReadPixels(target);
+                SaveCapture(
+                    "VolumeCloudValidation_Control.png",
+                    controlPixels);
 
                 cloudSetting.m_Enable = true;
                 ValidateMode(
@@ -166,6 +175,13 @@ namespace DSM.Editor
 
                     target.Release();
                     UnityEngine.Object.DestroyImmediate(target);
+                }
+
+                if (!string.IsNullOrEmpty(previousScenePath))
+                {
+                    EditorSceneManager.OpenScene(
+                        previousScenePath,
+                        OpenSceneMode.Single);
                 }
             }
         }
@@ -249,6 +265,30 @@ namespace DSM.Editor
                 totalDifference / controlPixels.Length;
             double changedRatio =
                 changedPixelCount / (double)controlPixels.Length;
+            double cloudAverage = 0;
+            for (int i = 0; i < cloudPixels.Length; i++)
+            {
+                Color cloud = cloudPixels[i];
+                cloudAverage +=
+                    0.2126 * cloud.r +
+                    0.7152 * cloud.g +
+                    0.0722 * cloud.b;
+            }
+            cloudAverage /= cloudPixels.Length;
+
+            double cloudVariance = 0;
+            for (int i = 0; i < cloudPixels.Length; i++)
+            {
+                Color cloud = cloudPixels[i];
+                double luminance =
+                    0.2126 * cloud.r +
+                    0.7152 * cloud.g +
+                    0.0722 * cloud.b;
+                double delta = luminance - cloudAverage;
+                cloudVariance += delta * delta;
+            }
+            double cloudStdDev =
+                Math.Sqrt(cloudVariance / cloudPixels.Length);
 
             SaveCapture(captureName, cloudPixels);
 
@@ -257,12 +297,19 @@ namespace DSM.Editor
                 $"changedPixels={changedPixelCount} " +
                 $"changedRatio={changedRatio:F4} " +
                 $"averageDifference={averageDifference:F5} " +
-                $"maxDifference={maxDifference:F5}");
+                $"maxDifference={maxDifference:F5} " +
+                $"cloudStdDev={cloudStdDev:F5}");
 
             if (changedPixelCount == 0 || maxDifference < 1f / 255f)
             {
                 throw new InvalidOperationException(
                     $"Volume cloud mode {frameBlock} produced no visible pixel change.");
+            }
+
+            if (cloudStdDev < 0.002)
+            {
+                throw new InvalidOperationException(
+                    $"Volume cloud mode {frameBlock} produced a uniform image.");
             }
         }
 
