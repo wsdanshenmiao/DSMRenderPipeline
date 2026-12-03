@@ -25,22 +25,20 @@ namespace DSM
         [Range(0.01f, 1)]
         public float m_TemporalBlend = 0.2f;
 
-        [Header("Cloud Domain")]
-        public bool m_CloudShellFollowCameraXZ = true;
+        [Header("Planet And Cloud Layer")]
+        // 行星中心 玩家坐标沿Y轴增加行星半径后进入行星坐标系
         public Vector3 m_CloudShellCenter;
+        public float m_PlanetRadius = 6360000;
 
         [Header("Marching")]
-        // 视线步进的最大循环次数 空域跳过可能提前结束
-        [Range(10, 200)]
-        public int m_ShapeMarchingCount = 200;
+        // 低仰角方向的潜在采样上限 天顶方向使用64次
+        [Range(64, 128)]
+        public int m_ShapeMarchingCount = 128;
         // 每个有效云采样点沿太阳方向增加的采样次数
         [Range(1, 32)]
         public int m_LightMarchingCount = 12;
-        [Range(4, 10)]
-        public int m_LargeStepThreshold = 6;
-        public float m_NearStepSize = 30;
-        public float m_FarStepSize = 160;
-        public float m_StepDistanceScale = 12000;
+        [Range(4, 12)]
+        public int m_LargeStepThreshold = 8;
         public float m_MaxViewMarchDistance = 20000;
         [Range(0.001f, 0.1f)]
         public float m_ViewTransmittanceCutoff = 0.01f;
@@ -62,12 +60,11 @@ namespace DSM
         public float m_CloudCoverage = 0.729f;
 
         [Header("Cloud Shape")]
-        // 球壳在世界空间求交
-        // FollowCameraXZ只移动云域中心 噪声和天气仍按世界空间采样
-        public float m_CloudShellInnerRadius;
-        public float m_CloudShellOuterRadius = 20000;
-        public float m_CloudShellMinHeight = 750;
-        public float m_CloudShellMaxHeight = 2250;
+        // 云层高度相对行星表面 内层为云底 外层为云顶
+        [Range(0, 16000)]
+        public float m_CloudShellMinHeight = 1500;
+        [Range(100, 20000)]
+        public float m_CloudShellMaxHeight = 4000;
         // Weather纹理在XZ方向每N个世界单位重复一次
         public float m_CloudWeatherTileSize = 10000;
 
@@ -144,14 +141,11 @@ namespace DSM
                 AddHash(ref hash, (int)m_FrameBlock);
                 AddHash(ref hash, m_AdaptiveFrameBlock);
                 AddHash(ref hash, m_TemporalBlend);
-                AddHash(ref hash, m_CloudShellFollowCameraXZ);
                 AddHash(ref hash, m_CloudShellCenter);
+                AddHash(ref hash, m_PlanetRadius);
                 AddHash(ref hash, m_ShapeMarchingCount);
                 AddHash(ref hash, m_LightMarchingCount);
                 AddHash(ref hash, m_LargeStepThreshold);
-                AddHash(ref hash, m_NearStepSize);
-                AddHash(ref hash, m_FarStepSize);
-                AddHash(ref hash, m_StepDistanceScale);
                 AddHash(ref hash, m_MaxViewMarchDistance);
                 AddHash(ref hash, m_ViewTransmittanceCutoff);
                 AddHash(ref hash, m_DepthCullBias);
@@ -164,8 +158,6 @@ namespace DSM
                 AddHash(ref hash, m_ExtinctionCoefficient);
                 AddHash(ref hash, m_BlueNoiceScale);
                 AddHash(ref hash, m_CloudCoverage);
-                AddHash(ref hash, m_CloudShellInnerRadius);
-                AddHash(ref hash, m_CloudShellOuterRadius);
                 AddHash(ref hash, m_CloudShellMinHeight);
                 AddHash(ref hash, m_CloudShellMaxHeight);
                 AddHash(ref hash, m_CloudWeatherTileSize);
@@ -254,13 +246,9 @@ namespace DSM
                 m_BlueNoiceTex == null ||
                 m_ShapeMarchingCount <= 0 ||
                 m_LightMarchingCount <= 0 ||
-                m_NearStepSize <= 0 ||
-                m_FarStepSize <= 0 ||
-                m_StepDistanceScale <= 0 ||
                 m_MaxViewMarchDistance <= 0 ||
                 m_CloudWeatherTileSize <= 0 ||
-                m_CloudShellOuterRadius <= 0 ||
-                m_CloudShellOuterRadius <= m_CloudShellInnerRadius ||
+                m_PlanetRadius <= 0 ||
                 m_CloudShellMaxHeight <= m_CloudShellMinHeight ||
                 camera == null ||
                 camera.pixelWidth <= 0 ||

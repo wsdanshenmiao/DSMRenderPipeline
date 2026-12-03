@@ -19,14 +19,11 @@ MonoBehaviour:
   m_FrameBlock: 4
   m_AdaptiveFrameBlock: 1
   m_TemporalBlend: 0.2
-  m_CloudShellFollowCameraXZ: 1
   m_CloudShellCenter: {x: 0, y: 0, z: 0}
-  m_ShapeMarchingCount: 108
+  m_PlanetRadius: 6360000
+  m_ShapeMarchingCount: 128
   m_LightMarchingCount: 13
-  m_LargeStepThreshold: 6
-  m_NearStepSize: 3
-  m_FarStepSize: 100
-  m_StepDistanceScale: 12000
+  m_LargeStepThreshold: 8
   m_MaxViewMarchDistance: 20000
   m_ViewTransmittanceCutoff: 0.01
   m_DepthCullBias: 50
@@ -38,10 +35,8 @@ MonoBehaviour:
   m_ExtinctionCoefficient: 0.28
   m_BlueNoiceScale: 1
   m_CloudCoverage: 0.729
-  m_CloudShellInnerRadius: 0
-  m_CloudShellOuterRadius: 20000
-  m_CloudShellMinHeight: 750
-  m_CloudShellMaxHeight: 2250
+  m_CloudShellMinHeight: 1500
+  m_CloudShellMaxHeight: 4000
   m_CloudWeatherTileSize: 10000
   m_CurlNoiseTex: {fileID: 2800000, guid: bc40b7356af444c4964f3700849a1455, type: 3}
   m_CurlNoiseScale: 1

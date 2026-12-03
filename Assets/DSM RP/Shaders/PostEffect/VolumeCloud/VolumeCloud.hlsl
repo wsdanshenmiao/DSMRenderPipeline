@@ -34,8 +34,7 @@ SAMPLER(sampler_DetailNoiceTex);
 
 CBUFFER_START(UnityPerMaterial)
 float4 _CloudShellCenter;
-float _CloudShellInnerRadius;
-float _CloudShellOuterRadius;
+float _PlanetRadius;
 float _CloudShellMinHeight;
 float _CloudShellMaxHeight;
 float _CloudWeatherTileSize;
@@ -76,9 +75,6 @@ float _MultipleScatteringStrength;
 float _MultipleScatteringExtinction;
 float _LightTransmittanceCutoff;
 
-float _NearStepSize;
-float _FarStepSize;
-float _StepDistanceScale;
 float _MaxViewMarchDistance;
 float _ViewTransmittanceCutoff;
 float _DepthCullBias;
@@ -177,10 +173,8 @@ CloudDomainInterval IntersectCloudDomain(
         origin,
         direction,
         _CloudShellCenter.xyz,
-        _CloudShellInnerRadius,
-        _CloudShellOuterRadius,
-        _CloudShellMinHeight,
-        _CloudShellMaxHeight);
+        _PlanetRadius + _CloudShellMinHeight,
+        _PlanetRadius + _CloudShellMaxHeight);
 }
 
 CloudWeather SampleCloudWeather(float3 position)
@@ -274,6 +268,8 @@ CloudDensitySample SampleDensity(float3 currPos, bool enableDetail)
 
     float heightFraction = VolumeCloudDensityHeightFraction(
         currPos,
+        _CloudShellCenter.xyz,
+        _PlanetRadius,
         _CloudShellMinHeight,
         _CloudShellMaxHeight);
 
@@ -352,6 +348,8 @@ CloudLighting EvaluateCloudLighting(
 
     float heightFraction = VolumeCloudDensityHeightFraction(
         position,
+        _CloudShellCenter.xyz,
+        _PlanetRadius,
         _CloudShellMinHeight,
         _CloudShellMaxHeight);
     lighting.ambient = EvaluateAmbientLighting(heightFraction, density);
@@ -416,8 +414,7 @@ float LightMarching(
                 stepSize;
             // 太阳路径接近不透明时提前退出
             // 返回值仅用于判断 调用方实际使用opticalDepth
-            transmittance = exp(
-                -_ExtinctionCoefficient * opticalDepth);
+            transmittance = exp(-_ExtinctionCoefficient * opticalDepth);
             if (transmittance < _LightTransmittanceCutoff)
             {
                 break;
@@ -426,21 +423,6 @@ float LightMarching(
     }
 
     return saturate(transmittance);
-}
-
-float GetAdaptiveViewStep(
-    float distanceFromCamera,
-    float nearStepSize,
-    float farStepSize,
-    float distanceScale)
-{
-    // 从近处短步长过渡到远处长步长
-    // 视线步进仍会把单步限制在剩余长度内
-    float blend = saturate(distanceFromCamera / max(distanceScale, 1.0));
-    return lerp(
-        max(nearStepSize, 1.0),
-        max(farStepSize, nearStepSize),
-        blend);
 }
 
 float4 VolumeCloudRaymarching(
@@ -473,56 +455,81 @@ float4 VolumeCloudRaymarching(
         return float4(lightIntensity, transmittance);
     }
 
-    float initialStep = GetAdaptiveViewStep(
-        enterDistance,
-        _NearStepSize,
-        _FarStepSize,
-        _StepDistanceScale);
-    // 蓝噪声偏移首个采样位置
-    // 把规则步进条带转换为可由时间累积隐藏的高频噪声
-    float travelDistance = (blueNoise - 0.5) * initialStep * _BlueNoiceScale;
+    // 近天顶使用64个潜在样本 低仰角方向增加到128个
+    float horizonBlend = 1.0 - saturate(abs(viewRay.dir.y));
+    int maxSampleCount = max(_ShapeMarchingCount, 1);
+    int sampleCount = min(
+        maxSampleCount,
+        (int)round(lerp(64.0, (float)maxSampleCount, horizonBlend)));
+    sampleCount = max(sampleCount, 1);
+
+    float rayStep = marchingLimit / sampleCount;
+    if (rayStep <= 1e-4)
+    {
+        return float4(lightIntensity, transmittance);
+    }
+
+    // Shape-only粗采样跨两步 完整采样跨一步
+    float coarseStep = min(rayStep * 2.0, marchingLimit);
+
+    // 蓝噪声只偏移射线起点 不改变后续步长
+    float travelDistance = min(
+        blueNoise * rayStep * _BlueNoiceScale,
+        coarseStep);
+
+    bool fullDensityMode = false;
     int zeroDensityCount = 0;
 
     [loop]
-    for (int i = 0; i < _ShapeMarchingCount; ++i)
+    for (int i = 0; i < sampleCount; ++i)
     {
-        if (travelDistance >= marchingLimit)
+        float remainingDistance = marchingLimit - travelDistance;
+        if (remainingDistance <= 0)
         {
             break;
         }
 
-        float sampleDistanceFromCamera = enterDistance + max(0, travelDistance);
-        float stepSize = GetAdaptiveViewStep(
-            sampleDistanceFromCamera,
-            _NearStepSize,
-            _FarStepSize,
-            _StepDistanceScale);
-        stepSize = max(1.0, min(stepSize, marchingLimit - travelDistance));
-        float sampleDistance = enterDistance + max(0, travelDistance) + stepSize * 0.5;
+        float stepSize = min(
+            fullDensityMode ? rayStep : coarseStep,
+            remainingDistance);
+        float sampleDistance =
+            enterDistance + travelDistance + stepSize * 0.5;
         float3 samplePosition = viewRay.startPos + viewRay.dir * sampleDistance;
-        CloudDensitySample densitySample = SampleDensity(samplePosition, false);
 
-        if (densitySample.density <= 0)
+        if (!fullDensityMode)
         {
-            ++zeroDensityCount;
-            travelDistance += stepSize;
-            // 连续出现空样本后额外跳过一个步长
-            // 这是保守的空域加速但不保证绝不漏采样
-            if (zeroDensityCount >= _LargeStepThreshold)
+            CloudDensitySample shapeSample =
+                SampleDensity(samplePosition, false);
+            if (shapeSample.density > 0)
             {
+                // 命中后回退一个粗步长 防止跳过云体前表面
+                travelDistance = max(0, travelDistance - stepSize);
+                fullDensityMode = true;
                 zeroDensityCount = 0;
+            }
+            else
+            {
                 travelDistance += stepSize;
             }
             continue;
         }
 
-        zeroDensityCount = 0;
-        densitySample = SampleDensity(samplePosition, true);
+        CloudDensitySample densitySample =
+            SampleDensity(samplePosition, true);
         if (densitySample.density <= 0)
         {
+            ++zeroDensityCount;
             travelDistance += stepSize;
+            // 连续完整采样为空后恢复Shape-only粗采样
+            if (zeroDensityCount >= _LargeStepThreshold)
+            {
+                zeroDensityCount = 0;
+                fullDensityMode = false;
+            }
             continue;
         }
+
+        zeroDensityCount = 0;
 
         float lightOpticalDepth;
         LightMarching(
@@ -557,7 +564,7 @@ float4 VolumeCloudRaymarching(
 
 float4 fragVolumeCloud(Varyings i) : SV_Target
 {
-    if (_CloudShellOuterRadius <= _CloudShellInnerRadius ||
+    if (_PlanetRadius <= 0 ||
         _CloudShellMaxHeight <= _CloudShellMinHeight)
     {
         return float4(0, 0, 0, 1);
@@ -614,7 +621,10 @@ float4 fragVolumeCloud(Varyings i) : SV_Target
 
     float3 cameraPosW = GetCameraPos();
     VolumeRay ray;
-    ray.startPos = cameraPosW;
+    ray.startPos =
+        _CloudShellCenter.xyz +
+        cameraPosW +
+        float3(0, _PlanetRadius, 0);
     // 世界位置用于确定射线方向
     // 场景深度随后限制云射线的最大步进距离
     float3 rayVector = posW.xyz - cameraPosW;

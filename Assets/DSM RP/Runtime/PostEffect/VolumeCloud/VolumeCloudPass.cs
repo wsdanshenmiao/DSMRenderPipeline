@@ -152,10 +152,7 @@ namespace DSM
                 Shader.PropertyToID("_CloudProfileLut"),
             m_CurlNoiseTextureId = Shader.PropertyToID("_CurlNoiseTex"),
             m_CloudShellCenterId = Shader.PropertyToID("_CloudShellCenter"),
-            m_CloudShellInnerRadiusId =
-                Shader.PropertyToID("_CloudShellInnerRadius"),
-            m_CloudShellOuterRadiusId =
-                Shader.PropertyToID("_CloudShellOuterRadius"),
+            m_PlanetRadiusId = Shader.PropertyToID("_PlanetRadius"),
             m_CloudShellMinHeightId =
                 Shader.PropertyToID("_CloudShellMinHeight"),
             m_CloudShellMaxHeightId =
@@ -192,9 +189,6 @@ namespace DSM
                 Shader.PropertyToID("_MultipleScatteringExtinction"),
             m_LightTransmittanceCutoffId =
                 Shader.PropertyToID("_LightTransmittanceCutoff"),
-            m_NearStepSizeId = Shader.PropertyToID("_NearStepSize"),
-            m_FarStepSizeId = Shader.PropertyToID("_FarStepSize"),
-            m_StepDistanceScaleId = Shader.PropertyToID("_StepDistanceScale"),
             m_MaxViewMarchDistanceId =
                 Shader.PropertyToID("_MaxViewMarchDistance"),
             m_ViewTransmittanceCutoffId =
@@ -520,15 +514,7 @@ namespace DSM
 
             SetFrameBlockKeyword(passData.FrameBlock);
 
-            // 跟随相机只移动求交球壳
-            // 噪声和天气仍位于世界空间 因此云场保持固定
             Vector3 shellCenter = setting.m_CloudShellCenter;
-            if (setting.m_CloudShellFollowCameraXZ)
-            {
-                Vector3 cameraPosition = passData.Camera.transform.position;
-                shellCenter.x = cameraPosition.x;
-                shellCenter.z = cameraPosition.z;
-            }
 
             m_Material.SetTexture(
                 m_CameraDepthTextureId,
@@ -559,12 +545,7 @@ namespace DSM
                     : m_DefaultCurlNoiseTex);
 
             m_Material.SetVector(m_CloudShellCenterId, shellCenter);
-            m_Material.SetFloat(
-                m_CloudShellInnerRadiusId,
-                Mathf.Max(0, setting.m_CloudShellInnerRadius));
-            m_Material.SetFloat(
-                m_CloudShellOuterRadiusId,
-                setting.m_CloudShellOuterRadius);
+            m_Material.SetFloat(m_PlanetRadiusId, setting.m_PlanetRadius);
             m_Material.SetFloat(
                 m_CloudShellMinHeightId,
                 setting.m_CloudShellMinHeight);
@@ -609,11 +590,6 @@ namespace DSM
             m_Material.SetFloat(
                 m_LightTransmittanceCutoffId,
                 setting.m_LightTransmittanceCutoff);
-            m_Material.SetFloat(m_NearStepSizeId, setting.m_NearStepSize);
-            m_Material.SetFloat(m_FarStepSizeId, setting.m_FarStepSize);
-            m_Material.SetFloat(
-                m_StepDistanceScaleId,
-                Mathf.Max(1, setting.m_StepDistanceScale));
             m_Material.SetFloat(
                 m_MaxViewMarchDistanceId,
                 setting.m_MaxViewMarchDistance);

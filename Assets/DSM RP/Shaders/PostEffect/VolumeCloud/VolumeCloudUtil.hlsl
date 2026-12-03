@@ -18,16 +18,13 @@ struct CloudDomainInterval
     float exitDistance;
 };
 
-// 计算射线与球形云壳的交点
-// 结果再由水平高度带裁剪为单个连续可见区间
+// 计算射线与行星同心云壳的交点
 CloudDomainInterval IntersectSphereShell(
     float3 origin,
     float3 direction,
     float3 center,
     float innerRadius,
-    float outerRadius,
-    float minHeight,
-    float maxHeight)
+    float outerRadius)
 {
     CloudDomainInterval interval;
     interval.hit = false;
@@ -52,50 +49,32 @@ CloudDomainInterval IntersectSphereShell(
         return interval;
     }
 
-    float enterDistance = outerNear;
+    float enterDistance = max(0, outerNear);
     float exitDistance = outerFar;
     if (innerRadius > 1e-3)
     {
-        // 用内球裁剪外球区间
-        // 当前实现只返回一个区间 射线穿过内球空腔时不会单独返回远端球壳
         float innerDiscriminant =
             projected * projected -
             (radialDistanceSq - innerRadius * innerRadius);
-        if (radialDistanceSq < innerRadius * innerRadius)
+        if (innerDiscriminant > 0)
         {
+            float innerSqrt = sqrt(innerDiscriminant);
+            float innerNear = -projected - innerSqrt;
             float innerFar =
-                -projected + sqrt(max(innerDiscriminant, 0));
-            enterDistance = max(enterDistance, innerFar);
-        }
-        else if (innerDiscriminant > 0)
-        {
-            float innerNear =
-                -projected - sqrt(max(innerDiscriminant, 0));
-            exitDistance = min(exitDistance, innerNear);
-        }
-    }
+                -projected + innerSqrt;
 
-    enterDistance = max(0, enterDistance);
-    if (exitDistance <= enterDistance)
-    {
-        return interval;
-    }
-
-    if (abs(direction.y) < 1e-6)
-    {
-        if (origin.y < minHeight || origin.y > maxHeight)
-        {
-            return interval;
+            if (innerNear <= enterDistance)
+            {
+                if (innerFar > enterDistance)
+                {
+                    enterDistance = innerFar;
+                }
+            }
+            else if (innerNear < exitDistance)
+            {
+                exitDistance = innerNear;
+            }
         }
-    }
-    else
-    {
-        float heightNear = (minHeight - origin.y) / direction.y;
-        float heightFar = (maxHeight - origin.y) / direction.y;
-        float heightEnter = min(heightNear, heightFar);
-        float heightExit = max(heightNear, heightFar);
-        enterDistance = max(enterDistance, heightEnter);
-        exitDistance = min(exitDistance, heightExit);
     }
 
     if (exitDistance <= enterDistance)
@@ -129,16 +108,23 @@ float VolumeCloudBeerPowder(float opticalDepth)
     return beer * powder;
 }
 
-// 计算某点的高度梯度
-float VolumeCloudDensityHeightFraction(float3 pos, float min, float max)
+// 计算某点相对行星表面的云层高度分数
+float VolumeCloudDensityHeightFraction(
+    float3 pos,
+    float3 planetCenter,
+    float planetRadius,
+    float minAltitude,
+    float maxAltitude)
 {
-    float height = max - min;
+    float height = maxAltitude - minAltitude;
     if (height < 1e-6)
     {
         return 0;
     }
 
-    float heightGradient = (pos.y - min) / height;
+    float radialDistance = length(pos - planetCenter);
+    float heightGradient =
+        (radialDistance - planetRadius - minAltitude) / height;
     return saturate(heightGradient);
 }
 
