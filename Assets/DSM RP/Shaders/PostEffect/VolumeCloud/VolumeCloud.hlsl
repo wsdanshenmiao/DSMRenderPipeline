@@ -50,6 +50,7 @@ float _SampleDetailScale;
 
 int _ShapeMarchingCount;
 int _LightMarchingCount;
+float _LightConeScale;
 int _LargeStepThreshold;
 
 float _ExtinctionCoefficient;
@@ -285,11 +286,17 @@ CloudDensitySample SampleDensity(float3 currPos, bool enableDetail)
     float density = SampleShapeNoises(normalizedSamplePosition);
 
     CloudWeather weather = SampleCloudWeather(currPos);
-    // 降水量把天气推向2015中的积雨云和约70%覆盖率
-    float coverage = saturate(weather.coverage * saturate(_CloudCoverage));
-    coverage = lerp(coverage, 0.7, weather.precipitation);
-    float cloudType = lerp(weather.cloudType, 1.0, weather.precipitation);
-    float heightGradient = VolumeCloudDensityHeightGradient(heightFraction, cloudType);
+    float precipitation = saturate(weather.precipitation);
+    float coverage = saturate(
+        weather.coverage * saturate(_CloudCoverage));
+    coverage = lerp(coverage, 0.7, precipitation);
+    float cloudType = lerp(
+        weather.cloudType,
+        1.0,
+        precipitation);
+    float heightGradient = VolumeCloudDensityHeightGradient(
+        heightFraction,
+        cloudType);
     density *= heightGradient;
     density *= coverage;
 
@@ -299,12 +306,19 @@ CloudDensitySample SampleDensity(float3 currPos, bool enableDetail)
         float highFreqFBM = SampleDetailNoise(normalizedSamplePosition);
 
         // 依据高度从纤细的形状过渡到波浪形状
-        float highFreqNoiseModifier = lerp(highFreqFBM, 1.0 - highFreqFBM, saturate(heightFraction * 10.0));
+        float heightBlend = smoothstep(
+            0.0,
+            0.35,
+            heightFraction);
+        float highFreqNoiseModifier = lerp(
+            highFreqFBM,
+            1.0 - highFreqFBM,
+            heightBlend);
 
         // 使用Remap让高频Worley噪声从云体边缘侵蚀基础形状
         density = saturate(VolumeCloudRemap(
             density,
-            saturate(highFreqNoiseModifier * 0.5),
+            saturate(highFreqNoiseModifier * 0.35),
             1.0,
             0.0,
             1.0));
@@ -376,49 +390,68 @@ CloudLighting EvaluateCloudLighting(
 float LightMarching(
     float3 currPos,
     float3 lightDir,
+    float jitter,
     out float opticalDepth)
 {
     opticalDepth = 0;
-    CloudDomainInterval domain = IntersectCloudDomain(currPos, lightDir);
-    if (!domain.hit)
+    int sampleCount = min(max(_LightMarchingCount, 0), 5);
+    if (sampleCount <= 0)
     {
         return 1;
     }
 
-    int lightMarchingCount = max(_LightMarchingCount, 1);
-    float enterDistance = max(0, domain.enterDistance);
-    float exitDistance = max(enterDistance, domain.exitDistance);
-    float stepSize =
-        (exitDistance - enterDistance) / lightMarchingCount;
-    if (stepSize <= 1e-4)
-    {
-        return 1;
-    }
+    float3 up = abs(lightDir.y) < 0.99
+        ? float3(0, 1, 0)
+        : float3(1, 0, 0);
+    float3 tangent = normalize(cross(lightDir, up));
+    float3 bitangent = cross(lightDir, tangent);
+
+    float3 coneOffsets[5] = {
+        float3(0.1, 0.1, 0.0),
+        float3(0.2, 0.0, 0.2),
+        float3(0.4, -0.4, 0.0),
+        float3(0.8, 0.0, -0.8),
+        float3(3.0, 0.0, 0.0)
+    };
+
+    float angle = jitter * 6.28318530718;
+    float angleCos = cos(angle);
+    float angleSin = sin(angle);
 
     float transmittance = 1;
     [loop]
-    for (int i = 0; i < lightMarchingCount; ++i)
+    for (int i = 0; i < sampleCount; ++i)
     {
-        float sampleDistance =
-            enterDistance + (i + 0.5) * stepSize;
+        float3 offset = coneOffsets[i];
+        float2 lateral = float2(offset.y, offset.z);
+        float2 rotatedLateral = float2(
+            lateral.x * angleCos - lateral.y * angleSin,
+            lateral.x * angleSin + lateral.y * angleCos);
         float3 samplePosition =
-            currPos + lightDir * sampleDistance;
-        // 仅形状探测先排除空样本
-        // 命中后才支付细节噪声的采样成本
-        CloudDensitySample sample = SampleDensity(samplePosition, false);
-        if (sample.density > 0)
+            currPos +
+            (lightDir * offset.x +
+             tangent * rotatedLateral.x +
+             bitangent * rotatedLateral.y) *
+            _LightConeScale;
+
+        float sampleAltitude =
+            length(samplePosition - _CloudShellCenter.xyz) -
+            _PlanetRadius;
+        if (sampleAltitude < _CloudShellMinHeight ||
+            sampleAltitude > _CloudShellMaxHeight)
         {
-            sample = SampleDensity(samplePosition, true);
-            opticalDepth +=
-                sample.density *
-                stepSize;
-            // 太阳路径接近不透明时提前退出
-            // 返回值仅用于判断 调用方实际使用opticalDepth
-            transmittance = exp(-_ExtinctionCoefficient * opticalDepth);
-            if (transmittance < _LightTransmittanceCutoff)
-            {
-                break;
-            }
+            continue;
+        }
+
+        bool useDetail = i < sampleCount - 1;
+        CloudDensitySample sample =
+            SampleDensity(samplePosition, useDetail);
+        opticalDepth += sample.density;
+
+        transmittance = exp(-_ExtinctionCoefficient * opticalDepth);
+        if (transmittance < _LightTransmittanceCutoff)
+        {
+            break;
         }
     }
 
@@ -473,9 +506,7 @@ float4 VolumeCloudRaymarching(
     float coarseStep = min(rayStep * 2.0, marchingLimit);
 
     // 蓝噪声只偏移射线起点 不改变后续步长
-    float travelDistance = min(
-        blueNoise * rayStep * _BlueNoiceScale,
-        coarseStep);
+    float travelDistance = min(blueNoise * rayStep * _BlueNoiceScale, coarseStep);
 
     bool fullDensityMode = false;
     int zeroDensityCount = 0;
@@ -484,40 +515,30 @@ float4 VolumeCloudRaymarching(
     for (int i = 0; i < sampleCount; ++i)
     {
         float remainingDistance = marchingLimit - travelDistance;
-        if (remainingDistance <= 0)
-        {
+        if (remainingDistance <= 0) {
             break;
         }
 
-        float stepSize = min(
-            fullDensityMode ? rayStep : coarseStep,
-            remainingDistance);
-        float sampleDistance =
-            enterDistance + travelDistance + stepSize * 0.5;
+        float stepSize = min(fullDensityMode ? rayStep : coarseStep, remainingDistance);
+        float sampleDistance = enterDistance + travelDistance + stepSize * 0.5;
         float3 samplePosition = viewRay.startPos + viewRay.dir * sampleDistance;
 
-        if (!fullDensityMode)
-        {
-            CloudDensitySample shapeSample =
-                SampleDensity(samplePosition, false);
-            if (shapeSample.density > 0)
-            {
+        if (!fullDensityMode) {
+            CloudDensitySample shapeSample = SampleDensity(samplePosition, false);
+            if (shapeSample.density > 0) {
                 // 命中后回退一个粗步长 防止跳过云体前表面
                 travelDistance = max(0, travelDistance - stepSize);
                 fullDensityMode = true;
                 zeroDensityCount = 0;
             }
-            else
-            {
+            else {
                 travelDistance += stepSize;
             }
             continue;
         }
 
-        CloudDensitySample densitySample =
-            SampleDensity(samplePosition, true);
-        if (densitySample.density <= 0)
-        {
+        CloudDensitySample densitySample = SampleDensity(samplePosition, true);
+        if (densitySample.density <= 0) {
             ++zeroDensityCount;
             travelDistance += stepSize;
             // 连续完整采样为空后恢复Shape-only粗采样
@@ -535,6 +556,7 @@ float4 VolumeCloudRaymarching(
         LightMarching(
             samplePosition,
             lightDir,
+            blueNoise,
             lightOpticalDepth);
         CloudLighting lighting = EvaluateCloudLighting(
             samplePosition,
@@ -552,8 +574,7 @@ float4 VolumeCloudRaymarching(
         transmittance *= sampleTransmittance;
         travelDistance += stepSize;
 
-        if (transmittance < _ViewTransmittanceCutoff)
-        {
+        if (transmittance < _ViewTransmittanceCutoff) {
             break;
         }
     }

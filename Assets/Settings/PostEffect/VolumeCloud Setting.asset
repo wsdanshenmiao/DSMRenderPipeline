@@ -22,7 +22,8 @@ MonoBehaviour:
   m_CloudShellCenter: {x: 0, y: 0, z: 0}
   m_PlanetRadius: 6360000
   m_ShapeMarchingCount: 128
-  m_LightMarchingCount: 13
+  m_LightMarchingCount: 5
+  m_LightConeScale: 500
   m_LargeStepThreshold: 8
   m_MaxViewMarchDistance: 20000
   m_ViewTransmittanceCutoff: 0.01
@@ -56,7 +57,7 @@ MonoBehaviour:
   m_CloudProfileLut: {fileID: 2800000, guid: e7e7efee8f88488986fce114f6937971, type: 3}
   m_ShapeNoiceTex: {fileID: 11700000, guid: 91adca00c7964872bda35e591e8a42cd, type: 2}
   m_DetailNoiceTex: {fileID: 11700000, guid: ef4733a36db049b38d15ac07a03565b4, type: 2}
-  m_WeatherNoiceTex: {fileID: 2800000, guid: 7ae33508721775045bb1cdaef9888e77, type: 3}
+  m_WeatherNoiceTex: {fileID: 2800000, guid: 56a4403c21c5440e94da1a3a01678295, type: 3}
   m_BlueNoiceTex: {fileID: 2800000, guid: 5bb92e256168a454aa369217d922e1b3, type: 3}
   m_FourByFourAngleThreshold: 0.15
   m_FourByFourTranslationThreshold: 0.02

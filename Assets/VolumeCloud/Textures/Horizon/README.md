@@ -6,7 +6,7 @@ volumetric cloud presentation.
 
 - Shape noise: 128x128x128, R is Perlin-Worley and GBA are Worley bands
 - Detail noise: 32x32x32 RGB Worley noise
-- Weather map: low coverage, high coverage, and cloud type in RGB
+- Weather map: coverage, precipitation, and cloud type in RGB
 - Curl noise: 128x128 RGB turbulence texture
 - Profile LUT: 256x1 default height curves for the three Horizon cloud types
 

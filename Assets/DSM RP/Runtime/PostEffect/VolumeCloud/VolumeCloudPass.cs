@@ -171,6 +171,7 @@ namespace DSM
             m_SampleDetailScaleId = Shader.PropertyToID("_SampleDetailScale"),
             m_ShapeMarchingCountId = Shader.PropertyToID("_ShapeMarchingCount"),
             m_LightMarchingCountId = Shader.PropertyToID("_LightMarchingCount"),
+            m_LightConeScaleId = Shader.PropertyToID("_LightConeScale"),
             m_LargeStepThresholdId = Shader.PropertyToID("_LargeStepThreshold"),
             m_ExtinctionCoefficientId = Shader.PropertyToID("_ExtinctionCoefficient"),
             m_CloudScatterId = Shader.PropertyToID("_CloudScatter"),
@@ -606,6 +607,7 @@ namespace DSM
 
             m_Material.SetInt(m_ShapeMarchingCountId, setting.m_ShapeMarchingCount);
             m_Material.SetInt(m_LightMarchingCountId, setting.m_LightMarchingCount);
+            m_Material.SetFloat(m_LightConeScaleId, setting.m_LightConeScale);
             m_Material.SetInt(m_LargeStepThresholdId, setting.m_LargeStepThreshold);
             m_Material.SetInt(m_TextureWidthId, passData.Camera.pixelWidth);
             m_Material.SetInt(m_TextureHeightId, passData.Camera.pixelHeight);

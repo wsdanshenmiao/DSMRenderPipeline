@@ -34,9 +34,11 @@ namespace DSM
         // 低仰角方向的潜在采样上限 天顶方向使用64次
         [Range(64, 128)]
         public int m_ShapeMarchingCount = 128;
-        // 每个有效云采样点沿太阳方向增加的采样次数
-        [Range(1, 32)]
-        public int m_LightMarchingCount = 12;
+        // 每个有效云采样点使用的锥形光照样本数
+        [Range(1, 5)]
+        public int m_LightMarchingCount = 5;
+        [Range(10, 2000)]
+        public float m_LightConeScale = 500;
         [Range(4, 12)]
         public int m_LargeStepThreshold = 8;
         public float m_MaxViewMarchDistance = 20000;
@@ -145,6 +147,7 @@ namespace DSM
                 AddHash(ref hash, m_PlanetRadius);
                 AddHash(ref hash, m_ShapeMarchingCount);
                 AddHash(ref hash, m_LightMarchingCount);
+                AddHash(ref hash, m_LightConeScale);
                 AddHash(ref hash, m_LargeStepThreshold);
                 AddHash(ref hash, m_MaxViewMarchDistance);
                 AddHash(ref hash, m_ViewTransmittanceCutoff);

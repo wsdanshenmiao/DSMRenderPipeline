@@ -387,3 +387,52 @@ Unity 当前可能锁住项目。不要在编辑器打开时强行运行同一�
 
 不要在基础密度仍为零时继续调整光照参数。
 
+## 12. 2026-12-03 对齐状态
+
+当前实现已完成：
+
+- 云域改为行星同心球壳
+- 内球半径为行星半径加云底高度
+- 外球半径为行星半径加云顶高度
+- 相机进入 Shader 时沿Y轴增加行星半径
+- 高度分数使用到行星中心的径向距离
+- 默认云层高度为1500到4000米
+- Shape和Detail恢复到归一化采样域
+- Weather使用R Coverage、G Precipitation、B Cloud Type
+- Precipitation驱动Cloud Type向Cumulonimbus和Coverage向70%过渡
+- 移除了Coverage双重侵蚀
+- Detail改用更宽的底部极性过渡并降低侵蚀强度
+- View March使用64到128个潜在样本
+- Shape-only粗采样步长为Full步长的两倍
+- Shape命中后回退一个粗步长并切换Full采样
+- 连续Full空样本后恢复Shape-only粗采样
+- Light March改为5个太阳方向锥形样本
+- 天气图已重制为稀疏降水分布
+
+当前剩余差距：
+
+- Phase仍不是标准双Henyey-Greenstein
+- 缺少低LOD In-Scattering
+- 缺少Beer Shadow Map
+- 历史重投影仍以无限远云层近似
+- 还没有云代表深度
+
+## 13. 深度资源职责
+
+当前`VolumeCloudConservativeDepth`是1/8分辨率的场景保守深度Mask：
+
+- 数据来源为场景不透明深度
+- 用于整块射线是否被场景几何遮挡
+- 不是云代表深度
+- 不能用于云历史重投影
+
+项目中已有SSR使用的Hi-Z，但它由SSR内部临时创建：
+
+- 生成时机晚于VolumeCloud
+- 仅在SSR启用时存在
+- 目前没有暴露为共享Renderer资源
+
+后续合理方向是在体积云和SSR之前统一生成共享Hi-Z。共享Hi-Z仍然只表示场景几何深度，不能替代云代表深度。
+
+云代表深度需要从Cloud Ray March单独输出，并与云颜色、透射率和上一帧View/Projection一起保存。
+
