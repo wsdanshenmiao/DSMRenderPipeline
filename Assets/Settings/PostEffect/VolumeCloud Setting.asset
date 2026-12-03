@@ -21,11 +21,11 @@ MonoBehaviour:
   m_TemporalBlend: 0.2
   m_CloudShellFollowCameraXZ: 1
   m_CloudShellCenter: {x: 0, y: 0, z: 0}
-  m_ShapeMarchingCount: 75
-  m_LightMarchingCount: 11
+  m_ShapeMarchingCount: 108
+  m_LightMarchingCount: 13
   m_LargeStepThreshold: 6
-  m_NearStepSize: 30
-  m_FarStepSize: 160
+  m_NearStepSize: 3
+  m_FarStepSize: 100
   m_StepDistanceScale: 12000
   m_MaxViewMarchDistance: 20000
   m_ViewTransmittanceCutoff: 0.01

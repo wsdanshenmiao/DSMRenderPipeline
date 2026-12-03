@@ -205,16 +205,6 @@ CloudWeather SampleCloudWeather(float3 position)
     return weather;
 }
 
-float3 GetCloudTypeWeights(float cloudType)
-{
-    float t = saturate(cloudType);
-    // 0为层云 0.5为积云 1为积雨云
-    float first = saturate(1.0 - t * 2.0);
-    float third = saturate((t - 0.5) * 2.0);
-    float middle = 1.0 - first - third;
-    return float3(first, middle, third);
-}
-
 float SampleCloudProfile(float heightFraction, float3 profileWeights)
 {
     // X取归一化高度 Y固定为0.5
@@ -490,8 +480,7 @@ float4 VolumeCloudRaymarching(
         _StepDistanceScale);
     // 蓝噪声偏移首个采样位置
     // 把规则步进条带转换为可由时间累积隐藏的高频噪声
-    float travelDistance =
-        (blueNoise - 0.5) * initialStep * _BlueNoiceScale;
+    float travelDistance = (blueNoise - 0.5) * initialStep * _BlueNoiceScale;
     int zeroDensityCount = 0;
 
     [loop]
